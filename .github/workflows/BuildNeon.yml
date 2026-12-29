@@ -1,0 +1,136 @@
+name: Build bilibili-neon
+
+on:
+  push:
+    branches:
+      - 'custom/neon'
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        type: boolean
+        description: 'Publish GitHub Release with direct APK download'
+        required: false
+        default: false
+      release_tag:
+        type: string
+        description: 'Optional tag name when publishing release (e.g. v0.15.7-neon.1)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: read
+  packages: read
+
+concurrency:
+  group: build-neon-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-neon:
+    name: Build bilibili-neon APK
+    runs-on: ubuntu-latest
+    env:
+      NATIVE_TARGET: "arm64-v8a"
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      - name: Configure persistent neon signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.NEON_KEYSTORE_BASE64 }}
+          NEON_STORE_PASSWORD: ${{ secrets.NEON_STORE_PASSWORD }}
+          NEON_KEY_ALIAS: ${{ secrets.NEON_KEY_ALIAS }}
+          NEON_KEY_PASSWORD: ${{ secrets.NEON_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$NEON_STORE_PASSWORD" ] && [ -n "$NEON_KEY_ALIAS" ] && [ -n "$NEON_KEY_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/neon-release.jks"
+            echo "BILI_RELEASE_STORE_FILE=$RUNNER_TEMP/neon-release.jks" >> "$GITHUB_ENV"
+            echo "Using persistent neon release keystore."
+          else
+            echo "NEON_KEYSTORE_BASE64 secrets not set; falling back to debug signing."
+          fi
+
+      - name: Build bilibili-neon APK
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BILI_BUILD_COMMIT_SHA: ${{ github.sha }}
+          BILI_BUILD_GIT_REF: ${{ github.ref }}
+          BILI_BUILD_WORKFLOW_RUN_ID: ${{ github.run_id }}
+          BILI_BUILD_WORKFLOW_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BILI_BUILD_RELEASE_TAG: ${{ inputs.release_tag || '' }}
+          BILI_RELEASE_STORE_PASSWORD: ${{ secrets.NEON_STORE_PASSWORD }}
+          BILI_RELEASE_KEY_ALIAS: ${{ secrets.NEON_KEY_ALIAS }}
+          BILI_RELEASE_KEY_PASSWORD: ${{ secrets.NEON_KEY_PASSWORD }}
+        run: |
+          ./gradlew \
+            --max-workers=4 \
+            --no-daemon \
+            -Pbili.build.commitSha="${BILI_BUILD_COMMIT_SHA}" \
+            -Pbili.build.gitRef="${BILI_BUILD_GIT_REF}" \
+            -Pbili.build.workflowRunId="${BILI_BUILD_WORKFLOW_RUN_ID}" \
+            -Pbili.build.workflowRunUrl="${BILI_BUILD_WORKFLOW_RUN_URL}" \
+            -Pbili.build.releaseTag="${BILI_BUILD_RELEASE_TAG}" \
+            :app:assembleNeon
+
+      - name: Package bilibili-neon deliverable
+        id: pkg
+        run: |
+          APK_DIR="${{ github.workspace }}/app/build/outputs/bilipai/neon"
+          SRC_APK=$(find "$APK_DIR" -maxdepth 1 -name "BiliPai-*-neon.apk" -type f | head -n 1)
+          if [ -z "$SRC_APK" ]; then
+            echo "No neon APK found in $APK_DIR" >&2
+            ls -laR "${{ github.workspace }}/app/build/outputs" || true
+            exit 1
+          fi
+          VERSION_NAME=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' "${{ github.workspace }}/app/build.gradle.kts" | head -n 1)
+          OUT_DIR="${{ github.workspace }}/build/neon-dist"
+          mkdir -p "$OUT_DIR"
+          OUT_NAME="bilibili-neon-${VERSION_NAME}.apk"
+          cp "$SRC_APK" "$OUT_DIR/$OUT_NAME"
+          (cd "$OUT_DIR" && sha256sum "$OUT_NAME" > checksums.txt && ls -lh)
+          echo "apk_path=$OUT_DIR/$OUT_NAME" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$OUT_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload bilibili-neon APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilibili-neon-${{ steps.pkg.outputs.version_name }}-apk
+          path: |
+            ${{ github.workspace }}/build/neon-dist/*.apk
+            ${{ github.workspace }}/build/neon-dist/checksums.txt
+          retention-days: 90
+
+      - name: Publish GitHub Release (optional)
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="v${{ steps.pkg.outputs.version_name }}-neon-${GITHUB_RUN_NUMBER}"
+          fi
+          gh release create "$TAG" \
+            "${{ steps.pkg.outputs.apk_path }}" \
+            "${{ github.workspace }}/build/neon-dist/checksums.txt" \
+            --target "${{ github.sha }}" \
+            --title "bilibili-neon ${TAG}" \
+            --notes "bilibili-neon 精简定制版（基于 jay3-yy/BiliPai v${{ steps.pkg.outputs.version_name }}，独立包名 \`com.android.purebilibili.neon\`）。"

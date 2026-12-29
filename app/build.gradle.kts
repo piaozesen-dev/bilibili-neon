@@ -254,6 +254,19 @@ android {
             isShrinkResources = false
             matchingFallbacks += listOf("dev", "release")
         }
+        create("neon") {
+            // bilibili-neon 个人精简定制正式包：独立包名共存，保留 R8 压缩与持久化签名。
+            initWith(getByName("release"))
+            applicationIdSuffix = ".neon"
+            versionNameSuffix = "-neon"
+            resValue("string", "app_name", "bilibili-neon")
+            buildConfigField("boolean", "ALLOW_HARDCODED_DNS_FALLBACK", "false")
+            buildConfigField("boolean", "ENABLE_VERBOSE_DEBUG_LOGS", "false")
+            buildConfigField("boolean", "ENABLE_VERBOSE_RUNTIME_LOG_PERSISTENCE", "false")
+            signingConfig = signingConfigs.findByName("officialRelease")
+                ?: signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     compileOptions {
@@ -356,10 +369,13 @@ androidComponents {
         // 缩小正式 APK 下载体积，原生库由系统在安装时解压。
         variant.packaging.jniLibs.useLegacyPackaging.set(true)
     }
+    onVariants(selector().withBuildType("neon")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
 
     onVariants(selector().all()) { variant ->
         val variantName = variant.name.lowercase()
-        if (variantName == "release" || variantName == "dev") {
+        if (variantName == "release" || variantName == "dev" || variantName == "neon") {
             val capitalizedVariantName = variant.name.replaceFirstChar { character ->
                 character.uppercaseChar()
             }
@@ -409,7 +425,7 @@ ksp {
 }
 
 // 每个 KSP 任务仅准备自己的目录；其他构建类型的生成文件不参与本任务的输出检查。
-val prepareKspGeneratedDirsByTaskName = listOf("debug", "release", "dev", "smooth")
+val prepareKspGeneratedDirsByTaskName = listOf("debug", "release", "dev", "smooth", "neon")
     .flatMap { buildType ->
         listOf("", "UnitTest", "AndroidTest").map { suffix -> "$buildType$suffix" }
     }
