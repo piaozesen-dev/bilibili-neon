@@ -2711,7 +2711,7 @@ private fun ProfileQuickAccessDashboard(
     contentColor: Color,
 ) = NavigationControlMotionGroup {
     val shortcuts = listOf(
-        ProfileQuickAccess(stringResource(R.string.drawer_offline_cache), rememberAppDownloadIcon(), BiliPaiNavKey.DownloadList, onDownloadClick),
+        ProfileQuickAccess(stringResource(R.string.drawer_my_favorites), rememberAppBookmarkIcon(), BiliPaiNavKey.Favorite, onFavoriteClick),
         ProfileQuickAccess(stringResource(R.string.bottom_nav_history), rememberAppHistoryIcon(), BiliPaiNavKey.History, onHistoryClick),
         ProfileQuickAccess(stringResource(R.string.bottom_nav_subscriptions), rememberAppBookmarkIcon(), BiliPaiNavKey.FavoriteSubscribed, onSubscriptionClick),
         ProfileQuickAccess(stringResource(R.string.bottom_nav_watch_later_desc), rememberAppWatchLaterIcon(), BiliPaiNavKey.WatchLater, onWatchLaterClick),
@@ -6090,11 +6090,9 @@ fun ServicesSection(
 
     if (isTablet) {
         val tabletServiceShape = AppShapes.container(ContainerLevel.Card)
-        val downloadControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.DownloadList, tabletServiceShape, onDownloadClick)
         val historyControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.History, tabletServiceShape, onHistoryClick)
         val favoriteControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.Favorite, tabletServiceShape, onFavoriteClick)
         val watchLaterControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.WatchLater, tabletServiceShape, onWatchLaterClick)
-        val inboxControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.Inbox, tabletServiceShape, onInboxClick)
         val aicuControl = rememberSystemWindowNavigationControl(
             BiliPaiNavKey.AicuQuery(),
             tabletServiceShape,
@@ -6102,11 +6100,9 @@ fun ServicesSection(
         )
         val accountSwitchTitle = stringResource(R.string.home_switch_account)
         val items = buildList {
-            add(Triple(stringResource(R.string.drawer_offline_cache), downloadIcon, downloadControl))
             if (showHistoryService) add(Triple(stringResource(R.string.bottom_nav_history_desc), historyIcon, historyControl))
             if (showFavoriteService) add(Triple(stringResource(R.string.drawer_my_favorites), bookmarkIcon, favoriteControl))
             add(Triple(stringResource(R.string.bottom_nav_watch_later_desc), watchLaterIcon, watchLaterControl))
-            add(Triple(stringResource(R.string.drawer_message_center), inboxIcon, inboxControl))
             if (queryAicu != null) add(Triple(stringResource(R.string.profile_service_aicu_query), historyIcon, aicuControl))
             add(Triple(accountSwitchTitle, accountIcon, null))
         }
@@ -6153,11 +6149,9 @@ fun ServicesSection(
 
     } else {
         val serviceShape = AppShapes.container(ContainerLevel.Card)
-        val downloadControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.DownloadList, serviceShape, onDownloadClick)
         val historyControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.History, serviceShape, onHistoryClick)
         val favoriteControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.Favorite, serviceShape, onFavoriteClick)
         val watchLaterControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.WatchLater, serviceShape, onWatchLaterClick)
-        val inboxControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.Inbox, serviceShape, onInboxClick)
         val aicuControl = rememberSystemWindowNavigationControl(
             BiliPaiNavKey.AicuQuery(),
             serviceShape,
@@ -6183,15 +6177,6 @@ fun ServicesSection(
                         )
                         ProfileServiceDivider(contentColor)
                     }
-                    ProfileServiceRow(
-                        icon = downloadIcon,
-                        title = stringResource(R.string.drawer_offline_cache),
-                        onClick = downloadControl.onClick,
-                        modifier = downloadControl.modifier,
-                        iconTint = AppContentColors.accent(),
-                        textColor = contentColor,
-                    )
-                    ProfileServiceDivider(contentColor)
                     if (showHistoryService) {
                         ProfileServiceRow(
                             icon = historyIcon,
@@ -6232,15 +6217,6 @@ fun ServicesSection(
                         iconTint = tertiaryAccent,
                         textColor = contentColor,
                     )
-                    ProfileServiceDivider(contentColor)
-                    ProfileServiceRow(
-                        icon = inboxIcon,
-                        title = stringResource(R.string.drawer_message_center),
-                        onClick = inboxControl.onClick,
-                        modifier = inboxControl.modifier,
-                        iconTint = secondaryAccent,
-                        textColor = contentColor,
-                    )
                 }
                 if (embeddedInPanel) {
                     Column(content = serviceRows)
@@ -6277,14 +6253,6 @@ fun ServicesSection(
                         AppPreference(icon = historyIcon, title = stringResource(R.string.profile_service_aicu_query),
                             onClick = { queryAicu(null) }, iconTint = secondaryAccent, textColor = contentColor)
                     }
-                    AppPreference(
-                        icon = downloadIcon,
-                        title = stringResource(R.string.drawer_offline_cache),
-                        onClick = downloadControl.onClick,
-                        contentModifier = downloadControl.modifier,
-                        iconTint = AppContentColors.accent(),
-                        textColor = contentColor
-                    )
                     if (showHistoryService) {
                         AppPreference(
                             icon = historyIcon,
@@ -6319,14 +6287,6 @@ fun ServicesSection(
                         onClick = watchLaterControl.onClick,
                         contentModifier = watchLaterControl.modifier,
                         iconTint = tertiaryAccent,
-                        textColor = contentColor
-                    )
-                    AppPreference(
-                        icon = inboxIcon,
-                        title = stringResource(R.string.drawer_message_center),
-                        onClick = inboxControl.onClick,
-                        contentModifier = inboxControl.modifier,
-                        iconTint = secondaryAccent,
                         textColor = contentColor
                     )
                     Box(accountAction.modifier) {

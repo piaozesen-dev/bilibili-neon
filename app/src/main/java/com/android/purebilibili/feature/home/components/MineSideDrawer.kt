@@ -381,29 +381,9 @@ fun MineSideDrawer(
                         AppHorizontalDivider(modifier = Modifier.padding(start = AppSpacingTokens.TripleExtraLarge), thickness = dividerThickness, color = dividerColor)
                     }
                     AppPreference(
-                        icon = downloadIcon,
-                        title = stringResource(R.string.drawer_offline_cache),
-                        onClick = { closeAndRun(onDownloadClick) },
-                        iconTint = AppContentColors.secondaryText(),
-                        textColor = activeContentColor,
-                        valueColor = secondaryContentColor,
-                        chevronTint = chevronColor
-                    )
-                    AppHorizontalDivider(modifier = Modifier.padding(start = AppSpacingTokens.TripleExtraLarge), thickness = dividerThickness, color = dividerColor)
-                    AppPreference(
                         icon = historyIcon,
                         title = stringResource(R.string.bottom_nav_history_desc),
                         onClick = { closeAndRun(onHistoryClick) },
-                        iconTint = AppContentColors.secondaryText(),
-                        textColor = activeContentColor,
-                        valueColor = secondaryContentColor,
-                        chevronTint = chevronColor
-                    )
-                    AppHorizontalDivider(modifier = Modifier.padding(start = AppSpacingTokens.TripleExtraLarge), thickness = dividerThickness, color = dividerColor)
-                    AppPreference(
-                        icon = tvIcon,
-                        title = stringResource(R.string.drawer_bangumi_films),
-                        onClick = { closeAndRun(onBangumiClick) },
                         iconTint = AppContentColors.secondaryText(),
                         textColor = activeContentColor,
                         valueColor = secondaryContentColor,
@@ -434,16 +414,6 @@ fun MineSideDrawer(
                         icon = watchLaterIcon,
                         title = stringResource(R.string.bottom_nav_watch_later_desc),
                         onClick = { closeAndRun(onWatchLaterClick) },
-                        iconTint = AppContentColors.secondaryText(),
-                        textColor = activeContentColor,
-                        valueColor = secondaryContentColor,
-                        chevronTint = chevronColor
-                    )
-                    AppHorizontalDivider(modifier = Modifier.padding(start = AppSpacingTokens.TripleExtraLarge), thickness = dividerThickness, color = dividerColor)
-                    AppPreference(
-                        icon = inboxIcon,
-                        title = stringResource(R.string.drawer_message_center),
-                        onClick = { closeAndRun(onInboxClick) },
                         iconTint = AppContentColors.secondaryText(),
                         textColor = activeContentColor,
                         valueColor = secondaryContentColor,

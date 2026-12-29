@@ -10,6 +10,8 @@ internal fun resolvePluginDefaultEnabled(pluginId: String): Boolean {
 }
 
 private val BUILTIN_DEFAULT_ENABLED_PLUGIN_IDS = setOf(
+    BuiltinPluginIds.SPONSOR_BLOCK,
+    BuiltinPluginIds.AD_FILTER,
     BuiltinPluginIds.SETTINGS_ASSISTANT,
     BuiltinPluginIds.DLNA_CAST,
     BuiltinPluginIds.GOOGLE_CAST,

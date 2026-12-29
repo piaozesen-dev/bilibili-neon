@@ -157,9 +157,11 @@ data class ProfileSpaceIdentityMeta(
 )
 
 fun defaultProfileSpaceTabs(): List<ProfileSpaceTabItem> {
-    return ProfileSpaceMainTab.entries.map { tab ->
-        ProfileSpaceTabItem(tab = tab, title = tab.title)
-    }
+    return ProfileSpaceMainTab.entries
+        .filterNot { it == ProfileSpaceMainTab.BANGUMI }
+        .map { tab ->
+            ProfileSpaceTabItem(tab = tab, title = tab.title)
+        }
 }
 
 fun resolveProfileSpaceTabChromeSpec(): ProfileSpaceTabChromeSpec {
@@ -261,7 +263,6 @@ fun resolveProfileSpaceHomeSections(
         ) {
             add(ProfileSpaceHomeSection.FAVORITES)
         }
-        if (bangumiItems.any { it.seasonId > 0L && it.title.isNotBlank() }) add(ProfileSpaceHomeSection.BANGUMI)
         if (coinVideos.any { it.aid > 0L && it.title.isNotBlank() }) add(ProfileSpaceHomeSection.COIN_VIDEOS)
         if (likeVideos.any { it.aid > 0L && it.title.isNotBlank() }) add(ProfileSpaceHomeSection.LIKE_VIDEOS)
         if (contributionVideos.any { it.bvid.isNotBlank() || it.aid > 0L }) add(ProfileSpaceHomeSection.CONTRIBUTIONS)

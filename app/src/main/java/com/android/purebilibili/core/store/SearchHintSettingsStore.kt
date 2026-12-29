@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.map
 
 object SearchHintSettingsStore {
     private val enabledKey = booleanPreferencesKey("search_default_hint_enabled")
-    fun isEnabled(context: Context) = context.settingsDataStore.data.map { it[enabledKey] ?: true }
+    fun isEnabled(context: Context) = context.settingsDataStore.data.map { it[enabledKey] ?: false }
     suspend fun setEnabled(context: Context, enabled: Boolean) {
         context.settingsDataStore.edit { it[enabledKey] = enabled }
     }

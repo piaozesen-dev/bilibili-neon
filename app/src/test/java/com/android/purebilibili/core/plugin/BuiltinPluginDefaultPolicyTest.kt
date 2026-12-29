@@ -18,10 +18,14 @@ class BuiltinPluginDefaultPolicyTest {
     }
 
     @Test
+    fun neonPurificationPluginsAreEnabledByDefault() {
+        assertTrue(resolvePluginDefaultEnabled(BuiltinPluginIds.SPONSOR_BLOCK))
+        assertTrue(resolvePluginDefaultEnabled(BuiltinPluginIds.AD_FILTER))
+    }
+
+    @Test
     fun optionalPluginsStayDisabledByDefault() {
         assertFalse(resolvePluginDefaultEnabled(BuiltinPluginIds.GAMEPAD_CONTROL))
-        assertFalse(resolvePluginDefaultEnabled(BuiltinPluginIds.SPONSOR_BLOCK))
-        assertFalse(resolvePluginDefaultEnabled(BuiltinPluginIds.AD_FILTER))
         assertFalse(resolvePluginDefaultEnabled("unknown_plugin"))
     }
 }

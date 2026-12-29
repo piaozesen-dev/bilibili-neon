@@ -109,7 +109,7 @@ class AppNavigationSettingsMappingPolicyTest {
             result.bottomBarVisibilityMode
         )
         assertEquals(
-            listOf("HOME", "DYNAMIC", "HISTORY", "LISTEN_VIDEO", "PROFILE"),
+            listOf("HOME", "DYNAMIC", "FAVORITE", "PROFILE"),
             result.orderedVisibleTabIds
         )
         assertEquals(emptyMap(), result.bottomBarItemColors)

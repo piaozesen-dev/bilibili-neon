@@ -376,36 +376,6 @@ fun ActionButtonsRow(
                 )
             }
 
-            //  Download
-            val downloadText = when {
-                downloadProgress >= 1f -> stringResource(R.string.w10v_cached_short)
-                downloadProgress >= 0f -> "${(downloadProgress * 100).toInt()}%"
-                else -> stringResource(R.string.w10v_cache_short)
-            }
-            val isDownloaded = downloadProgress >= 1f
-            val isDownloading = downloadProgress in 0f..0.99f
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(modifier = Modifier.downloadActionAnchor()) {
-                    BiliActionButton(
-                        icon = if (isDownloaded) Icons.Outlined.Check else downloadIcon,
-                        text = downloadText,
-                        isActive = isDownloaded || isDownloading,
-                        activeColor = if (isDownloaded) {
-                            activeColors.downloaded
-                        } else {
-                            activeColors.downloadInProgress
-                        },
-                        onClick = onDownloadClick,
-                        horizontalPadding = buttonHorizontalPadding
-                    )
-                }
-            }
-
         }
     }
 }

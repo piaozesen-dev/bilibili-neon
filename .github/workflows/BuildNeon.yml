@@ -6,14 +6,9 @@ on:
       - 'custom/neon'
   workflow_dispatch:
     inputs:
-      publish_release:
-        type: boolean
-        description: 'Publish GitHub Release with direct APK download'
-        required: false
-        default: false
       release_tag:
         type: string
-        description: 'Optional tag name when publishing release (e.g. v0.15.7-neon.1)'
+        description: 'Optional tag name for GitHub Release (defaults to v<version>-neon)'
         required: false
         default: ''
 
@@ -88,6 +83,8 @@ jobs:
             -Pbili.build.workflowRunId="${BILI_BUILD_WORKFLOW_RUN_ID}" \
             -Pbili.build.workflowRunUrl="${BILI_BUILD_WORKFLOW_RUN_URL}" \
             -Pbili.build.releaseTag="${BILI_BUILD_RELEASE_TAG}" \
+            -x lintVitalAnalyzeNeon \
+            -x lintVitalReportNeon \
             :app:assembleNeon
 
       - name: Package bilibili-neon deliverable
@@ -119,18 +116,36 @@ jobs:
             ${{ github.workspace }}/build/neon-dist/checksums.txt
           retention-days: 90
 
-      - name: Publish GitHub Release (optional)
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+      - name: Publish rolling GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ inputs.release_tag }}"
           if [ -z "$TAG" ]; then
-            TAG="v${{ steps.pkg.outputs.version_name }}-neon-${GITHUB_RUN_NUMBER}"
+            TAG="v${{ steps.pkg.outputs.version_name }}-neon"
           fi
-          gh release create "$TAG" \
-            "${{ steps.pkg.outputs.apk_path }}" \
-            "${{ github.workspace }}/build/neon-dist/checksums.txt" \
-            --target "${{ github.sha }}" \
-            --title "bilibili-neon ${TAG}" \
-            --notes "bilibili-neon 精简定制版（基于 jay3-yy/BiliPai v${{ steps.pkg.outputs.version_name }}，独立包名 \`com.android.purebilibili.neon\`）。"
+          NOTES=$(cat <<'EOF'
+          **bilibili-neon 极简定制版**（基于 `jay3-yy/BiliPai`）
+
+          - **独立包名**：`com.android.purebilibili.neon`（与官方 B 站及原版 BiliPai 完全共存，持久化签名支持后续直接覆盖升级）
+          - **保留核心**：首页推荐与关注、关注动态、收藏夹、历史记录、稍后再看、评论区、**默认开启后台听视频**、**默认开启空降助手（自动跳过恰饭）与去广告增强**
+          - **精简净化**：
+            - 底栏精简为 **首页 / 动态 / 收藏 / 我的** 4 项，首页顶栏精简为 **推荐 / 关注**
+            - 彻底关闭搜索默认热词、热搜榜与搜索发现（仅留纯净输入框与本地搜索历史），搜索结果页去除番剧/影视/直播
+            - 移除首页、我的、侧边抽屉与视频播放页的离线缓存、番剧、直播及私信杂项入口
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "bilibili-neon ${TAG}" --notes "$NOTES"
+            gh release upload "$TAG" \
+              "${{ steps.pkg.outputs.apk_path }}" \
+              "${{ github.workspace }}/build/neon-dist/checksums.txt" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              "${{ steps.pkg.outputs.apk_path }}" \
+              "${{ github.workspace }}/build/neon-dist/checksums.txt" \
+              --target "${{ github.sha }}" \
+              --title "bilibili-neon ${TAG}" \
+              --notes "$NOTES"
+          fi

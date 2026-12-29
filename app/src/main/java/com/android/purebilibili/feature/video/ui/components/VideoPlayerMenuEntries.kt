@@ -48,7 +48,8 @@ internal enum class FullscreenMoreMenuEntry(override val id: String, override va
 }
 
 internal val fullscreenMoreMenuEntries = FullscreenMoreMenuEntry.entries.filter {
-    it != FullscreenMoreMenuEntry.NEARBY_HANDOFF || NEARBY_HANDOFF_ENABLED
+    it != FullscreenMoreMenuEntry.DOWNLOAD &&
+        (it != FullscreenMoreMenuEntry.NEARBY_HANDOFF || NEARBY_HANDOFF_ENABLED)
 }
 
 internal const val PLAYER_PLAYBACK_SETTINGS_TITLE = "播放设置"
@@ -70,7 +71,9 @@ internal enum class FullscreenTopShortcut(val entry: FullscreenMoreMenuEntry, va
     PLAYBACK_INFO(FullscreenMoreMenuEntry.PLAYBACK_INFO, Icons.Outlined.Info),
 }
 
-internal val fullscreenTopShortcutEntries = FullscreenTopShortcut.entries.map { it.entry }
+internal val fullscreenTopShortcutEntries = FullscreenTopShortcut.entries
+    .filterNot { it == FullscreenTopShortcut.DOWNLOAD }
+    .map { it.entry }
 
 internal const val PLAYER_QUALITY_PLACEMENT_TITLE = "画质位置"
 internal const val PLAYER_SPEED_PLACEMENT_TITLE = "倍速位置"

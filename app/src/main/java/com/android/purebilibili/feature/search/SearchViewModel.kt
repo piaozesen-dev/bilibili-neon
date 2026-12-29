@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -320,9 +321,18 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         if (landingBootstrapStarted) return
         landingBootstrapStarted = true
         com.android.purebilibili.core.performance.PerformanceCapture.recordDataEvent("search", "landing_bootstrap_started")
+        val app = getApplication<android.app.Application>()
         viewModelScope.launch {
-            launch { loadDefaultSearchHintInternal() }
-            launch { refreshHotSearchInternal() }
+            launch {
+                if (com.android.purebilibili.core.store.SearchHintSettingsStore.isEnabled(app).first()) {
+                    loadDefaultSearchHintInternal()
+                }
+            }
+            launch {
+                if (com.android.purebilibili.core.store.SettingsManager.getSearchHotSectionEnabled(app).first()) {
+                    refreshHotSearchInternal()
+                }
+            }
             if (discoverSettingsLoaded && discoverSectionEnabled) launch { refreshDiscoverInternal() }
         }
     }

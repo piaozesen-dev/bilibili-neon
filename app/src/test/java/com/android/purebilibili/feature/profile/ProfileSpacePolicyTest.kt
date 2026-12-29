@@ -51,11 +51,11 @@ class ProfileSpacePolicyTest {
     @Test
     fun `profile space tabs match self space order`() {
         assertEquals(
-            listOf("主页", "动态", "投稿", "收藏", "番剧"),
+            listOf("主页", "动态", "投稿", "收藏"),
             defaultProfileSpaceTabs().map { it.title }
         )
         assertEquals(ProfileSpaceMainTab.HOME, defaultProfileSpaceTabs().first().tab)
-        assertEquals(ProfileSpaceMainTab.BANGUMI, defaultProfileSpaceTabs().last().tab)
+        assertEquals(ProfileSpaceMainTab.FAVORITE, defaultProfileSpaceTabs().last().tab)
     }
 
     @Test
@@ -71,7 +71,6 @@ class ProfileSpacePolicyTest {
         assertEquals(
             listOf(
                 ProfileSpaceHomeSection.FAVORITES,
-                ProfileSpaceHomeSection.BANGUMI,
                 ProfileSpaceHomeSection.COIN_VIDEOS,
                 ProfileSpaceHomeSection.LIKE_VIDEOS,
                 ProfileSpaceHomeSection.CONTRIBUTIONS,

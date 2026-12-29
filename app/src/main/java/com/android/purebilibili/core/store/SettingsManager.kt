@@ -548,8 +548,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     internal val KEY_BOTTOM_BAR_ORDER = stringPreferencesKey("bottom_bar_order")  // 逗号分隔的项目顺序
     internal val KEY_BOTTOM_BAR_VISIBLE_TABS = stringPreferencesKey("bottom_bar_visible_tabs")  // 逗号分隔的可见项目
     internal val KEY_BOTTOM_BAR_ITEM_COLORS = stringPreferencesKey("bottom_bar_item_colors")  //  格式: HOME:0,DYNAMIC:1,...
-    private const val DEFAULT_BOTTOM_BAR_ORDER = "HOME,DYNAMIC,HISTORY,LISTEN_VIDEO,PROFILE"
-    private const val DEFAULT_BOTTOM_BAR_VISIBLE_TABS = "HOME,DYNAMIC,HISTORY,LISTEN_VIDEO,PROFILE"
+    private const val DEFAULT_BOTTOM_BAR_ORDER = "HOME,DYNAMIC,FAVORITE,PROFILE"
+    private const val DEFAULT_BOTTOM_BAR_VISIBLE_TABS = "HOME,DYNAMIC,FAVORITE,PROFILE"
     // 评论默认排序（2=最新,3=最热）
     internal val KEY_COMMENT_DEFAULT_SORT_MODE = intPreferencesKey("comment_default_sort_mode")
     internal val KEY_COMMENT_FRAUD_DETECTION_ENABLED =
@@ -3823,21 +3823,24 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     )
 
     fun getSearchLandingSectionVisible(context: Context, index: Int): Flow<Boolean> =
-        context.settingsDataStore.data.map { it[searchLandingSectionKeys[index]] ?: true }.distinctUntilChanged()
+        context.settingsDataStore.data.map {
+            // bilibili-neon 默认仅展示搜索历史（index=1），隐藏热搜榜（index=0）与搜索发现（index=2）。
+            it[searchLandingSectionKeys[index]] ?: (index == 1)
+        }.distinctUntilChanged()
 
     suspend fun setSearchLandingSectionVisible(context: Context, index: Int, visible: Boolean) {
         context.settingsDataStore.edit { it[searchLandingSectionKeys[index]] = visible }
     }
 
     fun getSearchHotSectionEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SEARCH_HOT_SECTION_ENABLED] ?: true }.distinctUntilChanged()
+        .map { preferences -> preferences[KEY_SEARCH_HOT_SECTION_ENABLED] ?: false }.distinctUntilChanged()
 
     suspend fun setSearchHotSectionEnabled(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_SEARCH_HOT_SECTION_ENABLED] = value }
     }
 
     internal fun resolveSearchDiscoverSectionEnabled(preferences: Preferences): Boolean =
-        preferences[KEY_SEARCH_DISCOVER_SECTION_ENABLED] ?: true
+        preferences[KEY_SEARCH_DISCOVER_SECTION_ENABLED] ?: false
 
     internal fun resolveSearchSuggestionsEnabled(preferences: Preferences): Boolean =
         preferences[KEY_SEARCH_SUGGESTIONS_ENABLED] ?: true
@@ -6051,7 +6054,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     
     // --- 空降助手开关 ---
     fun getSponsorBlockEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_SPONSOR_BLOCK_ENABLED] ?: false }.distinctUntilChanged()  // 默认关闭
+        .map { preferences -> preferences[KEY_SPONSOR_BLOCK_ENABLED] ?: true }.distinctUntilChanged()  // bilibili-neon 默认开启空降助手跳过恰饭
 
     suspend fun setSponsorBlockEnabled(context: Context, value: Boolean) {
         com.android.purebilibili.core.plugin.PluginManager.setEnabled(

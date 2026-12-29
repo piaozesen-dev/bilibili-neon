@@ -15,8 +15,8 @@ class PlaybackPreferencesSettingsTest {
     fun absentPreferencesUsePersistedDefaults() {
         val settings = SettingsManager.mapPlaybackPreferencesSettings(mutablePreferencesOf())
         assertEquals(SettingsManager.MiniPlayerMode.OFF, settings.miniPlayerMode)
-        assertTrue(settings.stopPlaybackOnExit)
-        assertFalse(settings.backgroundPlaybackEnabled)
+        assertFalse(settings.stopPlaybackOnExit)
+        assertTrue(settings.backgroundPlaybackEnabled)
         assertTrue(settings.superIslandMediaShareEnabled)
         assertTrue(settings.audioNowPlayingBarEnabled)
         assertEquals(80, settings.wifiQuality)

@@ -452,9 +452,6 @@ internal enum class SearchFilterControl {
 
 internal val defaultSearchFilterTabOrder: List<SearchType> = listOf(
     SearchType.ALL,
-    SearchType.BANGUMI,
-    SearchType.MEDIA_FT,
-    SearchType.LIVE,
     SearchType.UP,
     SearchType.ARTICLE
 )
@@ -475,7 +472,7 @@ internal fun resolveSearchFilterTabs(
 }
 
 internal fun resolveSearchDefaultPlaceholder(): String {
-    return localizedString(R.string.w14_srch_placeholder, "搜索视频、番剧、影视、直播、UP主、专栏等...")
+    return localizedString(R.string.w14_srch_placeholder, "搜索视频、UP主、专栏...")
 }
 
 internal fun resolveSearchUpUserTypeFilterLabel(userType: SearchUserType): String {
@@ -768,7 +765,7 @@ fun SearchScreen(
     val context = LocalContext.current
     val searchHintEnabled by remember(context) {
         com.android.purebilibili.core.store.SearchHintSettingsStore.isEnabled(context)
-    }.collectAsStateWithLifecycle(initialValue = true)
+    }.collectAsStateWithLifecycle(initialValue = false)
     val displayedSearchHint = state.defaultSearchHint.takeIf { searchHintEnabled }.orEmpty()
     val suggestedSearchKeyword = state.defaultSearchKeyword.takeIf { searchHintEnabled }.orEmpty()
     // 「紧凑型搜索联想框」：关闭（默认）时保持全宽联想页。
@@ -799,11 +796,11 @@ fun SearchScreen(
         .collectAsStateWithLifecycle(initialValue = HomeDurationStyle.OUTSIDE_COVER)
     val compactVideoStatsOnCover by remember(context) { SettingsManager.getCompactVideoStatsOnCover(context) }
         .collectAsStateWithLifecycle(initialValue = false)
-    val showHotSection by remember(context) { SettingsManager.getSearchLandingSectionVisible(context, 0) }.collectAsStateWithLifecycle(initialValue = true)
+    val showHotSection by remember(context) { SettingsManager.getSearchLandingSectionVisible(context, 0) }.collectAsStateWithLifecycle(initialValue = false)
     val showHistorySection by remember(context) { SettingsManager.getSearchLandingSectionVisible(context, 1) }.collectAsStateWithLifecycle(initialValue = true)
-    val showDiscoverSection by remember(context) { SettingsManager.getSearchLandingSectionVisible(context, 2) }.collectAsStateWithLifecycle(initialValue = true)
-    val hotSearchEnabledPref by remember(context) { SettingsManager.getSearchHotSectionEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
-    val discoverSectionEnabled by remember(context) { SettingsManager.getSearchDiscoverSectionEnabled(context) }.collectAsStateWithLifecycle(initialValue = true)
+    val showDiscoverSection by remember(context) { SettingsManager.getSearchLandingSectionVisible(context, 2) }.collectAsStateWithLifecycle(initialValue = false)
+    val hotSearchEnabledPref by remember(context) { SettingsManager.getSearchHotSectionEnabled(context) }.collectAsStateWithLifecycle(initialValue = false)
+    val discoverSectionEnabled by remember(context) { SettingsManager.getSearchDiscoverSectionEnabled(context) }.collectAsStateWithLifecycle(initialValue = false)
     val appThemeConfig = com.android.purebilibili.core.ui.LocalAppThemeConfig.current
     val hotSearchEnabled = hotSearchEnabledPref && !appThemeConfig.focusViewingHideStatsEnabled
     val androidNativeLiquidGlassEnabled = appThemeConfig.liquidGlassEnabled

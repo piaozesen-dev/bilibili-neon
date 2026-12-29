@@ -40,15 +40,12 @@ internal fun resolveStoredPlaybackExitPreferences(
     val miniPlayerMode = SettingsManager.MiniPlayerMode.fromValue(
         rawMiniPlayerMode ?: SettingsManager.MiniPlayerMode.OFF.value
     )
-    // 0.15.0 前 stop_playback_on_exit 默认 false、background_playback_enabled 默认 true。
-    // 老用户若仅配置过小窗/画中画模式或单个开关，缺失项按旧默认值回退，避免升级后静默退化为停止播放。
-    val impliesLegacyBackgroundActive =
-        miniPlayerMode != SettingsManager.MiniPlayerMode.OFF ||
-            rawBackgroundPlaybackEnabled == true ||
-            rawStopPlaybackOnExit == false
+    // bilibili-neon 默认开启后台听视频（退出/切后台继续播放音频），用户手动关闭后按显式设置生效。
+    val defaultBackgroundActive =
+        rawStopPlaybackOnExit != true && rawBackgroundPlaybackEnabled != false
     return ResolvedPlaybackExitPreferences(
         miniPlayerMode = miniPlayerMode,
-        stopPlaybackOnExit = rawStopPlaybackOnExit ?: !impliesLegacyBackgroundActive,
-        backgroundPlaybackEnabled = rawBackgroundPlaybackEnabled ?: impliesLegacyBackgroundActive,
+        stopPlaybackOnExit = rawStopPlaybackOnExit ?: !defaultBackgroundActive,
+        backgroundPlaybackEnabled = rawBackgroundPlaybackEnabled ?: defaultBackgroundActive,
     )
 }

@@ -19,47 +19,41 @@ class HomeTopCategoryPolicyTest {
         assertEquals(
             listOf(
                 HomeCategory.RECOMMEND,
-                HomeCategory.FOLLOW,
-                HomeCategory.POPULAR,
-                HomeCategory.LIVE,
-                HomeCategory.GAME
+                HomeCategory.FOLLOW
             ),
             resolveHomeTopCategories()
         )
     }
 
     @Test
-    fun `top tab entries keep five default categories`() {
+    fun `top tab entries keep two neon default categories`() {
         assertEquals(
             listOf(
                 HomeTopTabEntry.Category(HomeCategory.RECOMMEND),
-                HomeTopTabEntry.Category(HomeCategory.FOLLOW),
-                HomeTopTabEntry.Category(HomeCategory.POPULAR),
-                HomeTopTabEntry.Category(HomeCategory.LIVE),
-                HomeTopTabEntry.Category(HomeCategory.GAME)
+                HomeTopTabEntry.Category(HomeCategory.FOLLOW)
             ),
             resolveHomeTopTabEntries()
         )
         assertEquals(
-            listOf("RECOMMEND", "FOLLOW", "POPULAR", "LIVE", "GAME"),
+            listOf("RECOMMEND", "FOLLOW"),
             resolveDefaultHomeTopTabIds()
         )
     }
 
     @Test
     fun `top categories should keep compact count for header readability`() {
-        assertEquals(5, resolveHomeTopCategories().size)
+        assertEquals(2, resolveHomeTopCategories().size)
     }
 
     @Test
     fun `window width limits displayed tabs without changing the saved order`() {
-        val configuredOrder = listOf("PARTITION", "FOLLOW", "ANIME", "RECOMMEND", "TECH", "POPULAR", "LIVE")
+        val configuredOrder = listOf("PARTITION", "FOLLOW", "RECOMMEND", "TECH", "POPULAR", "GAME")
         val visibleIds = configuredOrder.toSet()
         val compact = resolveHomeTopTabsForWindow(configuredOrder, visibleIds, false, WindowWidthSizeClass.Compact)
         val medium = resolveHomeTopTabsForWindow(configuredOrder, visibleIds, false, WindowWidthSizeClass.Medium)
         val expanded = resolveHomeTopTabsForWindow(configuredOrder, visibleIds, false, WindowWidthSizeClass.Expanded)
 
-        assertEquals(listOf("PARTITION", "FOLLOW", "ANIME", "RECOMMEND", "TECH"), compact.map { it.id })
+        assertEquals(listOf("PARTITION", "FOLLOW", "RECOMMEND", "TECH", "POPULAR"), compact.map { it.id })
         assertEquals(configuredOrder, medium.map { it.id })
         assertEquals(configuredOrder, expanded.map { it.id })
     }
@@ -68,7 +62,7 @@ class HomeTopCategoryPolicyTest {
     fun `legacy automatic subscription remains reachable in a compact window`() {
         val defaults = resolveDefaultHomeTopTabIds()
         val tabs = resolveHomeTopTabsForWindow(defaults, defaults.toSet(), true, WindowWidthSizeClass.Compact)
-        assertEquals(defaults + HOME_TOP_SUBSCRIPTION_TAB_ID, tabs.map { it.id })
+        assertEquals(defaults, tabs.map { it.id })
     }
 
     @Test
@@ -95,13 +89,13 @@ class HomeTopCategoryPolicyTest {
     @Test
     fun `custom order and visibility should be applied without recommend pinning`() {
         val categories = resolveHomeTopCategories(
-            customOrderIds = listOf("LIVE", "TECH", "RECOMMEND", "FOLLOW"),
-            visibleIds = setOf("LIVE", "TECH", "FOLLOW")
+            customOrderIds = listOf("GAME", "TECH", "RECOMMEND", "FOLLOW"),
+            visibleIds = setOf("GAME", "TECH", "FOLLOW")
         )
 
         assertEquals(
             listOf(
-                HomeCategory.LIVE,
+                HomeCategory.GAME,
                 HomeCategory.TECH,
                 HomeCategory.FOLLOW
             ),
@@ -112,21 +106,21 @@ class HomeTopCategoryPolicyTest {
     @Test
     fun `custom top tab entries should allow partition or any category first`() {
         val entries = resolveHomeTopTabEntries(
-            customOrderIds = listOf("PARTITION", "LIVE", "RECOMMEND"),
-            visibleIds = setOf("PARTITION", "LIVE")
+            customOrderIds = listOf("PARTITION", "GAME", "RECOMMEND"),
+            visibleIds = setOf("PARTITION", "GAME")
         )
 
         assertEquals(
             listOf(
                 HomeTopTabEntry.Partition,
-                HomeTopTabEntry.Category(HomeCategory.LIVE)
+                HomeTopTabEntry.Category(HomeCategory.GAME)
             ),
             entries
         )
     }
 
     @Test
-    fun `legacy default top tab settings should keep five default categories`() {
+    fun `legacy default top tab settings filter out removed live category`() {
         val entries = resolveHomeTopTabEntries(
             customOrderIds = listOf("RECOMMEND", "FOLLOW", "POPULAR", "LIVE", "GAME"),
             visibleIds = setOf("RECOMMEND", "FOLLOW", "POPULAR", "LIVE", "GAME")
@@ -137,7 +131,6 @@ class HomeTopCategoryPolicyTest {
                 HomeTopTabEntry.Category(HomeCategory.RECOMMEND),
                 HomeTopTabEntry.Category(HomeCategory.FOLLOW),
                 HomeTopTabEntry.Category(HomeCategory.POPULAR),
-                HomeTopTabEntry.Category(HomeCategory.LIVE),
                 HomeTopTabEntry.Category(HomeCategory.GAME)
             ),
             entries
