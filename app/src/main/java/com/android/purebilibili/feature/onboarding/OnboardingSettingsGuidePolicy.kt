@@ -16,7 +16,7 @@ enum class OnboardingSettingsProfile(
 ) {
     RECOMMENDED(
         title = localizedString(R.string.w15_ob_preset_rec, "推荐默认"),
-        subtitle = localizedString(R.string.w15_ob_preset_rec_sub, "MD3 跟随系统、原生底栏、五个纯文字顶部标签，默认轻量动效")
+        subtitle = localizedString(R.string.w15_ob_preset_rec_sub, "MD3 跟随系统、原生底栏、三个纯文字顶部标签，默认轻量动效")
     ),
     PERFORMANCE(
         title = localizedString(R.string.w15_ob_preset_smooth, "流畅优先"),
@@ -48,9 +48,7 @@ data class OnboardingSettingsGuidePreset(
 private val DEFAULT_ONBOARDING_TOP_TAB_IDS = listOf(
     "RECOMMEND",
     "FOLLOW",
-    "POPULAR",
-    "LIVE",
-    "GAME"
+    "POPULAR"
 )
 
 fun resolveOnboardingSettingsGuidePreset(
@@ -59,7 +57,7 @@ fun resolveOnboardingSettingsGuidePreset(
     val baseSummary = listOf(
         localizedString(R.string.w15_ob_s_md3, "默认使用 MD3 / Material 3"),
         localizedString(R.string.w15_ob_s_native, "使用原生材质和底栏，液态玻璃按需开启"),
-        localizedString(R.string.w15_ob_s_tabs, "首页顶部标签纯文字显示 5 个"),
+        localizedString(R.string.w15_ob_s_tabs, "首页顶部标签纯文字显示 3 个"),
     )
     val standardMotionLine = localizedString(R.string.w15_ob_s_nomotion, "开启一镜到底，关闭直播实时画面过渡和加载占位动效")
     return when (profile) {

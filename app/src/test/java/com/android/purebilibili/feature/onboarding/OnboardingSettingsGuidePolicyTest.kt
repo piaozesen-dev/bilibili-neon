@@ -18,12 +18,12 @@ class OnboardingSettingsGuidePolicyTest {
         assertFalse(preset.bottomBarLiquidGlassEnabled)
         assertEquals(SettingsManager.TopTabLabelMode.TEXT_ONLY, preset.topTabLabelMode)
         assertEquals(
-            listOf("RECOMMEND", "FOLLOW", "POPULAR", "LIVE", "GAME"),
+            listOf("RECOMMEND", "FOLLOW", "POPULAR"),
             preset.topTabOrderIds
         )
         assertEquals(preset.topTabOrderIds.toSet(), preset.topTabVisibleIds)
-        assertEquals(5, preset.topTabVisibleIds.size)
-        assertTrue(OnboardingSettingsProfile.RECOMMENDED.subtitle.contains("五个"))
+        assertEquals(3, preset.topTabVisibleIds.size)
+        assertTrue(OnboardingSettingsProfile.RECOMMENDED.subtitle.contains("三个"))
         assertEquals(HomeTopLayoutOrder.SEARCH_THEN_TABS, preset.homeTopLayoutOrder)
         assertEquals(SettingsManager.DataSaverMode.OFF, preset.dataSaverMode)
         assertTrue(preset.cardTransitionEnabled)

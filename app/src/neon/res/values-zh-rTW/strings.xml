@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">bilibili-neon</string>
+    <string name="w15_ob_preset_rec_sub">MD3 跟隨系統、原生底欄、三個純文字頂部標籤，預設輕量動效</string>
+    <string name="w15_ob_s_tabs">首頁頂部標籤純文字顯示 3 個</string>
 </resources>

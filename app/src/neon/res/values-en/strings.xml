@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">bilibili-neon</string>
+    <string name="w15_ob_preset_rec_sub">MD3 System theme, native bar, 3 text tabs, light motion</string>
+    <string name="w15_ob_s_tabs">3 text-only top tabs on Home</string>
 </resources>

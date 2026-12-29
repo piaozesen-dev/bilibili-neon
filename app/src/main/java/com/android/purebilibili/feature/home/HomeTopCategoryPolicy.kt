@@ -35,7 +35,8 @@ private val LEGACY_DEFAULT_HOME_TOP_TAB_IDS = setOf("RECOMMEND", "FOLLOW", "POPU
 
 private val DEFAULT_HOME_TOP_CATEGORIES = listOf(
     HomeCategory.RECOMMEND,
-    HomeCategory.FOLLOW
+    HomeCategory.FOLLOW,
+    HomeCategory.POPULAR
 )
 
 private val DEFAULT_HOME_TOP_ENTRIES = DEFAULT_HOME_TOP_CATEGORIES
@@ -45,7 +46,6 @@ private val HOME_TOP_CUSTOMIZABLE_CATEGORIES = listOf(
     HomeCategory.RECOMMEND,
     HomeCategory.FOLLOW,
     HomeCategory.POPULAR,
-    HomeCategory.GAME,
     HomeCategory.KNOWLEDGE,
     HomeCategory.TECH
 )

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="w14_srch_placeholder">搜索视频、UP主、专栏...</string>
+    <string name="w15_ob_preset_rec_sub">MD3 跟随系统、原生底栏、三个纯文字顶部标签，默认轻量动效</string>
+    <string name="w15_ob_s_tabs">首页顶部标签纯文字显示 3 个</string>
 </resources>

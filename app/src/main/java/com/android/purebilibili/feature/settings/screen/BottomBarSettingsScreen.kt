@@ -132,7 +132,7 @@ internal fun resolveAllBottomBarTabs(
     BottomBarTabConfig("PLUGINS", stringResource(R.string.plugins_center_title), resolveBottomBarTabIcon("PLUGINS", iconFamily), isDefault = false)
 )
 
-private val defaultTopTabIds = listOf("RECOMMEND", "FOLLOW", "POPULAR", "LIVE", "GAME")
+private val defaultTopTabIds = listOf("RECOMMEND", "FOLLOW", "POPULAR")
 
 @Composable
 internal fun resolveAllTopTabs(
@@ -141,9 +141,6 @@ internal fun resolveAllTopTabs(
     TopTabConfig("RECOMMEND", stringResource(R.string.home_category_recommend), resolveTopTabIcon("RECOMMEND", iconFamily)),
     TopTabConfig("FOLLOW", stringResource(R.string.home_category_follow), resolveTopTabIcon("FOLLOW", iconFamily)),
     TopTabConfig("POPULAR", stringResource(R.string.home_category_popular), resolveTopTabIcon("POPULAR", iconFamily)),
-    TopTabConfig("LIVE", stringResource(R.string.home_category_live), resolveTopTabIcon("LIVE", iconFamily)),
-    TopTabConfig("ANIME", stringResource(R.string.home_category_anime), resolveTopTabIcon("ANIME", iconFamily)),
-    TopTabConfig("GAME", stringResource(R.string.home_category_game), resolveTopTabIcon("GAME", iconFamily)),
     TopTabConfig("PARTITION", stringResource(R.string.home_category_partition), resolveTopTabIcon("PARTITION", iconFamily)),
     TopTabConfig("KNOWLEDGE", stringResource(R.string.home_category_knowledge), resolveTopTabIcon("KNOWLEDGE", iconFamily)),
     TopTabConfig("TECH", stringResource(R.string.home_category_tech), resolveTopTabIcon("TECH", iconFamily)),

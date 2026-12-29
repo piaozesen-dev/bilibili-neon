@@ -55,8 +55,12 @@ class BundledDefaultSettingsProfileTest {
             assertEquals(JsonPrimitive(false), profile.sections.appearance[key], key)
         }
 
+        assertEquals(JsonPrimitive("RECOMMEND,FOLLOW,POPULAR"), profile.sections.appearance["top_tab_order"])
+        assertEquals(JsonPrimitive("RECOMMEND,FOLLOW,POPULAR"), profile.sections.appearance["top_tab_visible_tabs"])
+
         listOf(
             "click_to_play",
+            "background_playback_enabled",
             "stop_playback_on_exit",
             "hw_decode",
             "auto_play",
@@ -69,7 +73,6 @@ class BundledDefaultSettingsProfileTest {
         listOf(
             "space_played_video_locate_prompt_enabled",
             "completion_keepsake_prompt_enabled",
-            "background_playback_enabled",
             "auto_highest_quality",
             "live_auto_mini_player_enabled",
             "resilient_video_buffer",

@@ -19,35 +19,37 @@ class HomeTopCategoryPolicyTest {
         assertEquals(
             listOf(
                 HomeCategory.RECOMMEND,
-                HomeCategory.FOLLOW
+                HomeCategory.FOLLOW,
+                HomeCategory.POPULAR
             ),
             resolveHomeTopCategories()
         )
     }
 
     @Test
-    fun `top tab entries keep two neon default categories`() {
+    fun `top tab entries keep three neon default categories`() {
         assertEquals(
             listOf(
                 HomeTopTabEntry.Category(HomeCategory.RECOMMEND),
-                HomeTopTabEntry.Category(HomeCategory.FOLLOW)
+                HomeTopTabEntry.Category(HomeCategory.FOLLOW),
+                HomeTopTabEntry.Category(HomeCategory.POPULAR)
             ),
             resolveHomeTopTabEntries()
         )
         assertEquals(
-            listOf("RECOMMEND", "FOLLOW"),
+            listOf("RECOMMEND", "FOLLOW", "POPULAR"),
             resolveDefaultHomeTopTabIds()
         )
     }
 
     @Test
     fun `top categories should keep compact count for header readability`() {
-        assertEquals(2, resolveHomeTopCategories().size)
+        assertEquals(3, resolveHomeTopCategories().size)
     }
 
     @Test
     fun `window width limits displayed tabs without changing the saved order`() {
-        val configuredOrder = listOf("PARTITION", "FOLLOW", "RECOMMEND", "TECH", "POPULAR", "GAME")
+        val configuredOrder = listOf("PARTITION", "FOLLOW", "RECOMMEND", "TECH", "POPULAR", "KNOWLEDGE")
         val visibleIds = configuredOrder.toSet()
         val compact = resolveHomeTopTabsForWindow(configuredOrder, visibleIds, false, WindowWidthSizeClass.Compact)
         val medium = resolveHomeTopTabsForWindow(configuredOrder, visibleIds, false, WindowWidthSizeClass.Medium)
@@ -89,13 +91,13 @@ class HomeTopCategoryPolicyTest {
     @Test
     fun `custom order and visibility should be applied without recommend pinning`() {
         val categories = resolveHomeTopCategories(
-            customOrderIds = listOf("GAME", "TECH", "RECOMMEND", "FOLLOW"),
-            visibleIds = setOf("GAME", "TECH", "FOLLOW")
+            customOrderIds = listOf("KNOWLEDGE", "TECH", "RECOMMEND", "FOLLOW"),
+            visibleIds = setOf("KNOWLEDGE", "TECH", "FOLLOW")
         )
 
         assertEquals(
             listOf(
-                HomeCategory.GAME,
+                HomeCategory.KNOWLEDGE,
                 HomeCategory.TECH,
                 HomeCategory.FOLLOW
             ),
@@ -106,21 +108,21 @@ class HomeTopCategoryPolicyTest {
     @Test
     fun `custom top tab entries should allow partition or any category first`() {
         val entries = resolveHomeTopTabEntries(
-            customOrderIds = listOf("PARTITION", "GAME", "RECOMMEND"),
-            visibleIds = setOf("PARTITION", "GAME")
+            customOrderIds = listOf("PARTITION", "TECH", "RECOMMEND"),
+            visibleIds = setOf("PARTITION", "TECH")
         )
 
         assertEquals(
             listOf(
                 HomeTopTabEntry.Partition,
-                HomeTopTabEntry.Category(HomeCategory.GAME)
+                HomeTopTabEntry.Category(HomeCategory.TECH)
             ),
             entries
         )
     }
 
     @Test
-    fun `legacy default top tab settings filter out removed live category`() {
+    fun `legacy default top tab settings filter out removed live and game categories`() {
         val entries = resolveHomeTopTabEntries(
             customOrderIds = listOf("RECOMMEND", "FOLLOW", "POPULAR", "LIVE", "GAME"),
             visibleIds = setOf("RECOMMEND", "FOLLOW", "POPULAR", "LIVE", "GAME")
@@ -130,8 +132,7 @@ class HomeTopCategoryPolicyTest {
             listOf(
                 HomeTopTabEntry.Category(HomeCategory.RECOMMEND),
                 HomeTopTabEntry.Category(HomeCategory.FOLLOW),
-                HomeTopTabEntry.Category(HomeCategory.POPULAR),
-                HomeTopTabEntry.Category(HomeCategory.GAME)
+                HomeTopTabEntry.Category(HomeCategory.POPULAR)
             ),
             entries
         )
