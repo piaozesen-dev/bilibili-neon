@@ -318,6 +318,9 @@ android {
         baseline = file("lint-baseline.xml")
         abortOnError = true
         checkDependencies = true
+        if (providers.gradleProperty("bili.skipLintVital").map(String::toBoolean).orElse(false).get()) {
+            checkReleaseBuilds = false
+        }
         // CI profiles separate performance contracts from informational style findings.
         val ciChecks = providers.gradleProperty("bili.ciChecks").orNull
         if (ciChecks != null) {

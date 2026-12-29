@@ -141,13 +141,10 @@ fun MineSideDrawer(
         budget = drawerMotionBudget
     )
     val colorScheme = MaterialTheme.colorScheme
-    val downloadIcon = rememberAppDownloadIcon()
     val historyIcon = rememberAppHistoryIcon()
     val likeIcon = rememberAppLikeIcon()
-    val tvIcon = rememberAppTvIcon()
     val bookmarkIcon = rememberAppBookmarkIcon()
     val watchLaterIcon = rememberAppWatchLaterIcon()
-    val inboxIcon = rememberAppInboxIcon()
     val logoutIcon = rememberAppLogoutIcon()
     val chevronForwardIcon = rememberAppChevronForwardIcon()
     val accountSwitchIcon = Icons.Outlined.SwapHoriz

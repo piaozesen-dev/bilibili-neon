@@ -174,8 +174,7 @@ fun ActionButtonsRow(
 
     val shareIcon = rememberAppShareIcon()
     val watchLaterIcon = rememberAppWatchLaterIcon()
-    val downloadIcon = rememberAppDownloadIcon()
-    val actionCount = VIDEO_DETAIL_BASE_ACTION_COUNT + if (showCommentAction) 1 else 0 // like/dislike/coin/fav/share/watchLater/cache[+comment]
+    val actionCount = (VIDEO_DETAIL_BASE_ACTION_COUNT - 1).coerceAtLeast(1) + if (showCommentAction) 1 else 0 // like/dislike/coin/fav/share/watchLater[+comment]
     val itemSpacing = resolveVideoDetailActionRowItemSpacing(actionCount)
     val buttonHorizontalPadding = resolveVideoDetailActionButtonHorizontalPadding(actionCount)
 
